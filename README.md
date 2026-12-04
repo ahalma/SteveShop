@@ -9,8 +9,9 @@ physical aspect ratio and resizes it to meet each gallery's minimum size.
 
 1. Drop, paste (⌘V) or open a photo.
 2. Enter the painting's width and height in cm. The photo is cropped to that ratio, centered by default.
-   - Drag the crop to move it, drag a corner or scroll to resize it, double-click to reset.
+   - Drag the crop to move it, drag a corner, scroll or pinch to resize it, double-click to reset.
 3. Per gallery, download the result as JPEG (`<name>-<gallery>.jpg`) or copy it to the clipboard.
+   On phones, Share saves it to your photos.
 
 Output keeps the photo's resolution (long side capped at 4000 px). If the crop is below a gallery's minimum,
 it is upscaled and a warning is shown.
