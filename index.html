@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SteveShop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='art' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8613d'/%3E%3Cstop offset='0.55' stop-color='%23b8487a'/%3E%3Cstop offset='1' stop-color='%233d5fd1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='24' y='24' width='464' height='464' rx='104' fill='%232b2b2b'/%3E%3Crect x='150' y='130' width='212' height='252' fill='url(%23art)'/%3E%3Ccircle cx='300' cy='190' r='26' fill='%23ffd86b'/%3E%3Cpath d='M150 382 L215 290 L255 335 L300 270 L362 382 Z' fill='%231d1d3a' opacity='0.55'/%3E%3Cg fill='none' stroke='%23f0f0f0' stroke-width='22' stroke-linecap='square'%3E%3Cpath d='M110 170 V90 H190'/%3E%3Cpath d='M322 90 H402 V170'/%3E%3Cpath d='M402 342 V422 H322'/%3E%3Cpath d='M190 422 H110 V342'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#383838">
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+
+    :root {
+      --bg-app: #1e1e1e;
+      --bg-panel: #2b2b2b;
+      --bg-group: #323232;
+      --bg-input: #1f1f1f;
+      --bg-workspace: #262626;
+      --border: #3f3f3f;
+      --text: #dcdcdc;
+      --text-dim: #9a9a9a;
+      --accent: #2d8ceb;
+      --accent-hover: #4a9ff2;
+      --warn: #e8a33d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--bg-app);
+      color: var(--text);
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Menu bar */
+
+    .menubar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 10px;
+      background: #383838;
+      border-bottom: 1px solid #111;
+    }
+
+    .logo {
+      width: 22px;
+      height: 22px;
+    }
+
+    .app-name {
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .hint {
+      color: var(--text-dim);
+    }
+
+    /* Buttons */
+
+    button {
+      padding: 4px 10px;
+      background: #4a4a4a;
+      border: 1px solid #555;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #555;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.link {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Layout */
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr 280px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      overflow-y: auto;
+      padding-bottom: 12px;
+    }
+
+    #properties {
+      border-right: 1px solid #111;
+    }
+
+    #galleries {
+      border-left: 1px solid #111;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 6px 10px;
+      background: #383838;
+      border-bottom: 1px solid #111;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .group {
+      margin: 8px;
+      padding: 8px 10px 10px;
+      background: var(--bg-group);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .group h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .note {
+      margin: 6px 0 0;
+      color: var(--text-dim);
+    }
+
+    .note.warn {
+      color: var(--warn);
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      margin: 0;
+    }
+
+    .info dt {
+      color: var(--text-dim);
+    }
+
+    .info dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 4px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .dims {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dims label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      color: var(--text-dim);
+    }
+
+    .dims button {
+      padding: 2px 6px;
+    }
+
+    /* Workspace */
+
+    .workspace {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 24px;
+      background: var(--bg-workspace);
+      overflow: hidden;
+    }
+
+    #view {
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+    }
+
+    #view.dragging {
+      cursor: grabbing !important;
+    }
+
+    .dropzone {
+      display: grid;
+      place-items: center;
+      width: min(480px, 100%);
+      aspect-ratio: 4 / 3;
+      border: 2px dashed #555;
+      border-radius: 8px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .dropzone-icon {
+      font-size: 40px;
+      opacity: 0.6;
+    }
+
+    .dropzone p {
+      margin: 4px 0;
+    }
+
+    body.dragging .workspace {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    body.dragging .dropzone {
+      border-color: var(--accent);
+    }
+
+    /* Galleries */
+
+    .gallery .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .gallery .head a {
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    .gallery .head a:hover {
+      text-decoration: underline;
+    }
+
+    .gallery .preview {
+      display: grid;
+      place-items: center;
+      height: 150px;
+      margin: 8px 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .gallery .preview canvas {
+      max-width: 100%;
+      max-height: 148px;
+    }
+
+    .gallery .preview .empty {
+      color: #666;
+    }
+
+    .gallery .actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .gallery .actions button {
+      flex: 1;
+    }
+
+    .gallery .filename {
+      margin-top: 6px;
+      color: var(--text-dim);
+      word-break: break-all;
+    }
+
+    /* Status bar */
+
+    .statusbar {
+      height: 24px;
+      padding: 0 10px;
+      line-height: 24px;
+      background: #383838;
+      border-top: 1px solid #111;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+  </style>
+</head>
+
+<body>
+  <header class="menubar">
+    <img class="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='art' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8613d'/%3E%3Cstop offset='0.55' stop-color='%23b8487a'/%3E%3Cstop offset='1' stop-color='%233d5fd1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='24' y='24' width='464' height='464' rx='104' fill='%232b2b2b'/%3E%3Crect x='150' y='130' width='212' height='252' fill='url(%23art)'/%3E%3Ccircle cx='300' cy='190' r='26' fill='%23ffd86b'/%3E%3Cpath d='M150 382 L215 290 L255 335 L300 270 L362 382 Z' fill='%231d1d3a' opacity='0.55'/%3E%3Cg fill='none' stroke='%23f0f0f0' stroke-width='22' stroke-linecap='square'%3E%3Cpath d='M110 170 V90 H190'/%3E%3Cpath d='M322 90 H402 V170'/%3E%3Cpath d='M402 342 V422 H322'/%3E%3Cpath d='M190 422 H110 V342'/%3E%3C/g%3E%3C/svg%3E">
+    <span class="app-name">SteveShop</span>
+    <button type="button" id="open-button">Open image…</button>
+    <span class="hint">or drop / paste (⌘V) an image anywhere</span>
+    <input type="file" id="file-input" accept="image/*" hidden>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="properties">
+      <h2>Properties</h2>
+
+      <section class="group">
+        <h3>Image</h3>
+        <dl class="info">
+          <dt>Original</dt><dd id="original-size">–</dd>
+          <dt>Photo ratio</dt><dd id="photo-ratio">–</dd>
+        </dl>
+      </section>
+
+      <section class="group">
+        <h3>Painting (physical)</h3>
+        <div class="dims">
+          <label>W <input type="number" id="width-cm" min="1" step="0.1" placeholder="cm"></label>
+          <button type="button" id="swap-dims" title="Swap width and height">⇄</button>
+          <label>H <input type="number" id="height-cm" min="1" step="0.1" placeholder="cm"></label>
+        </div>
+        <p class="note" id="crop-info">Enter the size in cm to crop the photo to the painting's ratio.</p>
+      </section>
+
+      <section class="group">
+        <h3>Name</h3>
+        <input type="text" id="name" placeholder="painting" spellcheck="false">
+        <p class="note">Used for download file names.</p>
+      </section>
+    </aside>
+
+    <section class="workspace" id="workspace">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-inner">
+          <div class="dropzone-icon">🖼</div>
+          <p><strong>Drop a photo of a painting here</strong></p>
+          <p>or paste it, or <button type="button" class="link" id="open-link">browse…</button></p>
+        </div>
+      </div>
+      <canvas id="view" hidden></canvas>
+    </section>
+
+    <aside class="panel" id="galleries">
+      <h2>Galleries</h2>
+      <div id="gallery-list"></div>
+    </aside>
+  </main>
+
+  <footer class="statusbar" id="status">No image</footer>
+
+  <script>
+// Generic image utilities for the browser: decode, resize, encode and read pixels.
+// A classic script (not a module) so the app works when opened from file://. Exposes window.ImageUtils.
+(function () {
+'use strict';
+
+/**
+ * The pixels of a source image.
+ *
+ * @param {HTMLCanvasElement|CanvasRenderingContext2D|ImageData|HTMLImageElement} source
+ * @returns {ImageData}
+ */
+function getImageData(source) {
+    let imageData;
+    if (source instanceof ImageData) {
+        imageData = source;
+    } else if (source instanceof CanvasRenderingContext2D) {
+        imageData = source.getImageData(0, 0, source.canvas.width, source.canvas.height);
+    } else if (source instanceof HTMLImageElement) {
+        const tmp = document.createElement('canvas');
+        tmp.width = source.naturalWidth;
+        tmp.height = source.naturalHeight;
+        tmp.getContext('2d', { willReadFrequently: true }).drawImage(source, 0, 0);
+        imageData = tmp.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, tmp.width, tmp.height);
+    } else {
+        const ctx = source.getContext('2d', { willReadFrequently: true });
+        imageData = ctx.getImageData(0, 0, source.width, source.height);
+    }
+    return imageData;
+}
+
+/**
+ * Load a data URL (e.g. from FileReader.onload e.target.result) into a canvas.
+ *
+ * @param {string} dataURL
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+function fromDataURL(dataURL) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            resolve(canvas);
+        };
+        img.onerror = reject;
+        img.src = dataURL;
+    });
+}
+
+/**
+ * Convert ImageData to an HTMLCanvasElement. Use this when you need to display
+ * or export the result of an improc function (e.g. to call .toDataURL()).
+ *
+ * @param {ImageData} imageData
+ * @returns {HTMLCanvasElement}
+ */
+function toCanvas(imageData) {
+    const canvas = document.createElement('canvas');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    canvas.getContext('2d').putImageData(imageData, 0, 0);
+    return canvas;
+}
+
+/**
+ * Resize a source image to fit within maxWidth x maxHeight, preserving aspect ratio.
+ *
+ * @param {HTMLCanvasElement|CanvasRenderingContext2D|ImageData|HTMLImageElement} source
+ * @param {number} maxWidth
+ * @param {number} maxHeight
+ * @returns {ImageData}
+ */
+function resizeToFit(source, maxWidth, maxHeight) {
+    let srcWidth, srcHeight, drawable;
+    if (source instanceof ImageData) {
+        srcWidth = source.width;
+        srcHeight = source.height;
+        const tmp = document.createElement('canvas');
+        tmp.width = srcWidth;
+        tmp.height = srcHeight;
+        tmp.getContext('2d').putImageData(source, 0, 0);
+        drawable = tmp;
+    } else if (source instanceof CanvasRenderingContext2D) {
+        srcWidth = source.canvas.width;
+        srcHeight = source.canvas.height;
+        drawable = source.canvas;
+    } else {
+        // HTMLCanvasElement or HTMLImageElement
+        srcWidth = source.width;
+        srcHeight = source.height;
+        drawable = source;
+    }
+
+    const scale = Math.min(maxWidth / srcWidth, maxHeight / srcHeight, 1);
+    const dstWidth = Math.round(srcWidth * scale);
+    const dstHeight = Math.round(srcHeight * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = dstWidth;
+    canvas.height = dstHeight;
+    canvas.getContext('2d').drawImage(drawable, 0, 0, dstWidth, dstHeight);
+    return canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, dstWidth, dstHeight);
+}
+
+/**
+ * Decode an image file (anything the browser can render, e.g. HEIC on Safari) into an image element.
+ * EXIF orientation is applied by the browser.
+ *
+ * @param {Blob} file
+ * @returns {Promise<HTMLImageElement>}
+ */
+function fromFile(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('This browser cannot read the image ' + (file.name ?? '')));
+        };
+        img.src = url;
+    });
+}
+
+/**
+ * Load an image from a URL (also a data: or blob: URL).
+ *
+ * @param {string} src
+ * @returns {Promise<HTMLImageElement>}
+ */
+function loadImage(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Could not load ' + src));
+        img.src = src;
+    });
+}
+
+/**
+ * Resolve a CSS color (any syntax, e.g. oklch or var() resolved by getComputedStyle) to [r, g, b],
+ * by painting it on a 1x1 canvas.
+ *
+ * @param {string} color
+ * @returns {number[]} [r, g, b], 0..255
+ */
+function cssColorRgb(color) {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+}
+
+/**
+ * Encode a source image as JPEG. Transparent areas become white.
+ *
+ * @param {HTMLCanvasElement|CanvasRenderingContext2D|ImageData|HTMLImageElement} source
+ * @param {number} [quality=0.9] 0..1
+ * @returns {Promise<Blob>}
+ */
+function toJpeg(source, quality = 0.9) {
+    const imageData = getImageData(source);
+    const canvas = document.createElement('canvas');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(toCanvas(imageData), 0, 0);
+    return encode(canvas, 'image/jpeg', quality);
+}
+
+/**
+ * Encode a source image as WebP (lossy, keeps transparency).
+ * Rejects when the browser cannot encode WebP (older Safari silently falls back to PNG).
+ *
+ * @param {HTMLCanvasElement|CanvasRenderingContext2D|ImageData|HTMLImageElement} source
+ * @param {number} [quality=0.9] 0..1
+ * @returns {Promise<Blob>}
+ */
+function toWebP(source, quality = 0.9) {
+    return encode(toCanvas(getImageData(source)), 'image/webp', quality);
+}
+
+function encode(canvas, type, quality) {
+    return new Promise((resolve, reject) => canvas.toBlob(blob => {
+        if (!blob) reject(new Error(type + ' encoding failed'));
+        else if (blob.type !== type) reject(new Error(type + ' encoding not supported by this browser'));
+        else resolve(blob);
+    }, type, quality));
+}
+
+/**
+ * Prepare an uploaded image file for posting: decode, fit within maxSize x maxSize and encode as WebP.
+ *
+ * @param {File} file
+ * @param {number} [maxSize=4000]
+ * @param {number} [quality=0.9]
+ * @returns {Promise<File>} a WebP file
+ */
+async function preprocessImage(file, maxSize = 4000, quality = 0.9) {
+    const img = await fromFile(file);
+    const blob = await toWebP(resizeToFit(img, maxSize, maxSize), quality);
+    const name = (file.name ?? 'image').replace(/\.[^.]*$/, '') + '.webp';
+    return new File([blob], name, { type: 'image/webp' });
+}
+
+window.ImageUtils = {
+    getImageData, fromDataURL, toCanvas, resizeToFit, fromFile, loadImage, cssColorRgb, toJpeg, toWebP, preprocessImage,
+};
+})();
+  </script>
+  <script>
+// SteveShop: crop and resize a photo of a painting for upload to online galleries.
+(function () {
+'use strict';
+
+const { fromFile, toJpeg } = window.ImageUtils;
+
+/**
+ * A gallery that sells art online. minSize holds the minimum pixel size per dimension, given as
+ * [short side, long side], so it applies to portrait and landscape paintings alike.
+ */
+class Gallery {
+    constructor(id, name, uploadUrl, minSize) {
+        this.id = id;
+        this.name = name;
+        this.uploadUrl = uploadUrl;
+        this.minShort = Math.min(...minSize);
+        this.minLong = Math.max(...minSize);
+    }
+}
+
+const GALLERIES = [
+    new Gallery('saatchi', 'Saatchi Art', 'https://www.saatchiart.com/', [1200, 1500]),
+    new Gallery('singulart', 'Singulart', 'https://www.singulart.com/en/', [1500, 1500]),
+];
+
+/** Outputs are not made larger than this on their long side (unless a gallery minimum demands it). */
+const MAX_LONG_SIDE = 4000;
+const JPEG_QUALITY = 0.92;
+
+const $ = id => document.getElementById(id);
+const els = {
+    fileInput: $('file-input'),
+    widthCm: $('width-cm'),
+    heightCm: $('height-cm'),
+    name: $('name'),
+    originalSize: $('original-size'),
+    photoRatio: $('photo-ratio'),
+    cropInfo: $('crop-info'),
+    dropzone: $('dropzone'),
+    view: $('view'),
+    workspace: $('workspace'),
+    galleryList: $('gallery-list'),
+    status: $('status'),
+};
+
+const state = {
+    image: null, // HTMLImageElement
+    crop: null, // {x, y, w, h} in source pixels
+    cropMax: null, // {w, h}: the largest crop with the painting's ratio that fits the photo
+    cropView: null, // {cx, cy, scale}: crop center as fractions of the photo, and size as a fraction of cropMax
+    outputs: new Map(), // gallery id -> {canvas, upscale}
+};
+
+// ---------------------------------------------------------------------------------------------
+// Geometry
+
+const DEFAULT_CROP_VIEW = { cx: 0.5, cy: 0.5, scale: 1 };
+
+/** The largest rectangle of the given ratio (w / h) inside a srcW x srcH image. */
+function maxCrop(srcW, srcH, ratio) {
+    return srcW / srcH > ratio ? { w: srcH * ratio, h: srcH } : { w: srcW, h: srcW / ratio };
+}
+
+/** The crop for a view {cx, cy, scale}, shifted where needed to stay inside the image. */
+function placeCrop(srcW, srcH, max, view) {
+    const w = Math.round(max.w * view.scale), h = Math.round(max.h * view.scale);
+    const x = Math.round(Math.min(Math.max(view.cx * srcW - w / 2, 0), srcW - w));
+    const y = Math.round(Math.min(Math.max(view.cy * srcH - h / 2, 0), srcH - h));
+    return { x, y, w, h };
+}
+
+/**
+ * Output size for a crop cropW px wide with the given ratio (w / h): keep the source resolution (capped at
+ * MAX_LONG_SIDE), but scale up when needed to reach the gallery's minimum per dimension. The height follows
+ * from the exact ratio rather than the crop's rounded height, so 50 x 40 cm gives 1500 x 1200, not 1500 x 1201.
+ */
+function outputSize(cropW, ratio, gallery) {
+    const cropH = cropW / ratio;
+    const long = Math.max(cropW, cropH), short = Math.min(cropW, cropH);
+    const needed = Math.max(gallery.minShort / short, gallery.minLong / long);
+    const scale = Math.max(needed, Math.min(1, MAX_LONG_SIDE / long));
+    const round = scale === needed ? v => Math.ceil(v - 1e-6) : Math.round;
+    return { w: round(cropW * scale), h: round(cropH * scale), upscale: needed > 1 ? needed : 0 };
+}
+
+function ratioLabel(w, h) {
+    const r = w / h;
+    return r >= 1 ? `${r.toFixed(3)} : 1` : `1 : ${(1 / r).toFixed(3)}`;
+}
+
+function physicalRatio() {
+    const w = parseFloat(els.widthCm.value), h = parseFloat(els.heightCm.value);
+    return w > 0 && h > 0 ? w / h : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Resampling
+
+/** Draw the crop of source into a w x h canvas, halving in steps when shrinking a lot for a smoother result. */
+function resample(source, crop, w, h) {
+    let current = source, sx = crop.x, sy = crop.y, sw = crop.w, sh = crop.h;
+    while (sw / 2 >= w && sh / 2 >= h) {
+        const step = makeCanvas(Math.round(sw / 2), Math.round(sh / 2));
+        draw(step, current, sx, sy, sw, sh);
+        current = step; sx = 0; sy = 0; sw = step.width; sh = step.height;
+    }
+    const out = makeCanvas(w, h);
+    draw(out, current, sx, sy, sw, sh);
+    return out;
+}
+
+function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+}
+
+function draw(target, source, sx, sy, sw, sh) {
+    const ctx = target.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, target.width, target.height);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Loading
+
+async function loadFile(file) {
+    if (!file || (file.type && !file.type.startsWith('image/'))) {
+        setStatus('That is not an image.');
+        return;
+    }
+    setStatus('Loading…');
+    try {
+        state.image = await fromFile(file);
+        state.cropView = { ...DEFAULT_CROP_VIEW };
+    } catch (e) {
+        setStatus(e.message);
+        return;
+    }
+    const base = file.name ? file.name.replace(/\.[^.]*$/, '') : 'painting';
+    els.name.value = sanitizeName(base);
+    els.dropzone.hidden = true;
+    els.view.hidden = false;
+    update();
+}
+
+function sanitizeName(name) {
+    return name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ') || 'painting';
+}
+
+// ---------------------------------------------------------------------------------------------
+// Updating
+
+function update() {
+    const img = state.image;
+    if (!img) return;
+    const srcW = img.naturalWidth, srcH = img.naturalHeight;
+    const ratio = physicalRatio();
+
+    state.cropMax = maxCrop(srcW, srcH, ratio ?? srcW / srcH);
+    state.crop = placeCrop(srcW, srcH, state.cropMax, state.cropView);
+
+    els.originalSize.textContent = `${srcW} × ${srcH} px`;
+    els.photoRatio.textContent = ratioLabel(srcW, srcH);
+
+    drawView();
+    renderOutputs();
+    updateInfo();
+}
+
+/** The crop note in the properties panel and the status bar; cheap, so it also runs while dragging. */
+function updateInfo() {
+    const img = state.image, crop = state.crop, ratio = physicalRatio();
+    const srcW = img.naturalWidth, srcH = img.naturalHeight;
+
+    if (ratio === null) {
+        els.cropInfo.textContent = "Enter the size in cm to crop the photo to the painting's ratio.";
+        els.cropInfo.className = 'note warn';
+    } else {
+        const lost = 100 * (1 - (crop.w * crop.h) / (srcW * srcH));
+        els.cropInfo.textContent = `Ratio ${ratioLabel(ratio, 1)}. Crop ${crop.w} × ${crop.h} px` +
+            (lost >= 0.05 ? ` (${lost.toFixed(1)}% cut off).` : ' (no crop needed).');
+        els.cropInfo.className = lost > 10 ? 'note warn' : 'note';
+    }
+
+    setStatus(`${srcW} × ${srcH} px  ·  crop ${crop.w} × ${crop.h} px at (${crop.x}, ${crop.y})` +
+        (ratio === null ? '  ·  no physical size set' : `  ·  ${els.widthCm.value} × ${els.heightCm.value} cm`) +
+        '  ·  drag to move, drag a corner or scroll to resize, double-click to reset');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moving and resizing the crop
+
+const HANDLE_SIZE = 10; // css px, drawn size of a corner handle
+const HANDLE_HIT = 12; // css px, distance from a corner that grabs it
+const MIN_CROP_SCALE = 0.05;
+
+function setupCropEditing() {
+    const view = els.view;
+    let drag = null;
+
+    /** Source pixels per css pixel of the view. */
+    const toSource = () => state.image.naturalWidth / view.getBoundingClientRect().width;
+
+    function pointerInSource(e) {
+        const r = view.getBoundingClientRect(), k = toSource();
+        return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+    }
+
+    /** The corner under the pointer as {sx, sy} (+1 = right/bottom, -1 = left/top), or null. */
+    function cornerAt(e) {
+        const p = pointerInSource(e), c = state.crop, hit = HANDLE_HIT * toSource();
+        for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+                const x = sx < 0 ? c.x : c.x + c.w, y = sy < 0 ? c.y : c.y + c.h;
+                if (Math.abs(p.x - x) <= hit && Math.abs(p.y - y) <= hit) return { sx, sy };
+            }
+        }
+        return null;
+    }
+
+    function insideCrop(e) {
+        const p = pointerInSource(e), c = state.crop;
+        return p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
+    }
+
+    /** Store the crop's center and scale, so it survives changes of the physical size. */
+    function remember() {
+        const img = state.image, c = state.crop;
+        state.cropView = {
+            cx: (c.x + c.w / 2) / img.naturalWidth,
+            cy: (c.y + c.h / 2) / img.naturalHeight,
+            scale: c.w / state.cropMax.w,
+        };
+        drawView();
+        updateInfo();
+    }
+
+    function moveTo(x, y) {
+        const img = state.image, c = state.crop;
+        c.x = Math.round(clamp(x, 0, img.naturalWidth - c.w));
+        c.y = Math.round(clamp(y, 0, img.naturalHeight - c.h));
+        remember();
+    }
+
+    /** Resize with the opposite corner (ax, ay) fixed, so the dragged corner follows the pointer. */
+    function resizeTo(p, { ax, ay, sx, sy }) {
+        const img = state.image, max = state.cropMax, ratio = max.w / max.h;
+        const roomW = Math.min(sx > 0 ? img.naturalWidth - ax : ax, (sy > 0 ? img.naturalHeight - ay : ay) * ratio);
+        const wanted = Math.max(sx * (p.x - ax), sy * (p.y - ay) * ratio);
+        const w = clamp(wanted, max.w * MIN_CROP_SCALE, roomW);
+        const c = state.crop;
+        c.w = Math.round(w);
+        c.h = Math.round(w / ratio);
+        c.x = Math.round(sx > 0 ? ax : ax - w);
+        c.y = Math.round(sy > 0 ? ay : ay - w / ratio);
+        remember();
+    }
+
+    view.addEventListener('pointerdown', e => {
+        if (!state.image || e.button !== 0) return;
+        e.preventDefault();
+        view.setPointerCapture(e.pointerId);
+        const c = state.crop, corner = cornerAt(e);
+        if (corner) {
+            drag = {
+                mode: 'resize', ...corner,
+                ax: corner.sx > 0 ? c.x : c.x + c.w, // the fixed, opposite corner
+                ay: corner.sy > 0 ? c.y : c.y + c.h,
+            };
+        } else {
+            // Clicking outside the crop jumps it there (centered on the pointer), then drags from there.
+            if (!insideCrop(e)) {
+                const p = pointerInSource(e);
+                moveTo(p.x - c.w / 2, p.y - c.h / 2);
+            }
+            drag = { mode: 'move', startX: e.clientX, startY: e.clientY, cropX: c.x, cropY: c.y, k: toSource() };
+        }
+        view.classList.add('dragging');
+    });
+
+    view.addEventListener('pointermove', e => {
+        if (!state.image) return;
+        if (!drag) {
+            const corner = cornerAt(e);
+            view.style.cursor = corner ? (corner.sx === corner.sy ? 'nwse-resize' : 'nesw-resize')
+                : insideCrop(e) ? 'move' : 'crosshair';
+        } else if (drag.mode === 'move') {
+            moveTo(drag.cropX + (e.clientX - drag.startX) * drag.k, drag.cropY + (e.clientY - drag.startY) * drag.k);
+        } else {
+            resizeTo(pointerInSource(e), drag);
+        }
+    });
+
+    const end = () => {
+        if (!drag) return;
+        drag = null;
+        view.classList.remove('dragging');
+        renderOutputs();
+    };
+    view.addEventListener('pointerup', end);
+    view.addEventListener('pointercancel', end);
+
+    // Scroll to resize around the crop's center.
+    const renderLater = debounce(renderOutputs, 300);
+    view.addEventListener('wheel', e => {
+        if (!state.image) return;
+        e.preventDefault();
+        const v = state.cropView;
+        v.scale = clamp(v.scale * Math.exp(-e.deltaY * 0.002), MIN_CROP_SCALE, 1);
+        state.crop = placeCrop(state.image.naturalWidth, state.image.naturalHeight, state.cropMax, v);
+        remember();
+        renderLater();
+    }, { passive: false });
+
+    view.addEventListener('dblclick', () => {
+        if (!state.image) return;
+        state.cropView = { ...DEFAULT_CROP_VIEW };
+        update();
+    });
+}
+
+function clamp(v, min, max) {
+    return Math.min(Math.max(v, min), max);
+}
+
+/** Show the photo in the workspace with the area outside the crop dimmed. */
+function drawView() {
+    const img = state.image, crop = state.crop, canvas = els.view;
+    const box = els.workspace.getBoundingClientRect();
+    const availW = Math.max(box.width - 48, 50), availH = Math.max(box.height - 48, 50);
+    const scale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight, 1);
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const k = canvas.width / img.naturalWidth;
+    // Whole device pixels, so the four dimmed bands meet without seams.
+    const cx = Math.round(crop.x * k), cy = Math.round(crop.y * k);
+    const cw = Math.round((crop.x + crop.w) * k) - cx, ch = Math.round((crop.y + crop.h) * k) - cy;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(0, 0, canvas.width, cy);
+    ctx.fillRect(0, cy + ch, canvas.width, canvas.height - cy - ch);
+    ctx.fillRect(0, cy, cx, ch);
+    ctx.fillRect(cx + cw, cy, canvas.width - cx - cw, ch);
+
+    ctx.lineWidth = dpr;
+    ctx.strokeStyle = '#fff';
+    ctx.setLineDash([6 * dpr, 4 * dpr]);
+    ctx.strokeRect(cx + dpr / 2, cy + dpr / 2, cw - dpr, ch - dpr);
+
+    // Corner handles, inside the crop so they stay visible at the photo's edges.
+    const s = HANDLE_SIZE * dpr;
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#000';
+    for (const [x, y] of [[cx, cy], [cx + cw - s, cy], [cx, cy + ch - s], [cx + cw - s, cy + ch - s]]) {
+        ctx.fillRect(x, y, s, s);
+        ctx.strokeRect(x + dpr / 2, y + dpr / 2, s - dpr, s - dpr);
+    }
+}
+
+function renderOutputs() {
+    const { image, crop } = state;
+    for (const g of GALLERIES) {
+        const size = outputSize(crop.w, state.cropMax.w / state.cropMax.h, g);
+        const canvas = resample(image, crop, size.w, size.h);
+        state.outputs.set(g.id, { canvas, upscale: size.upscale });
+
+        const card = els.galleryList.querySelector(`[data-gallery="${g.id}"]`);
+        const preview = card.querySelector('.preview');
+        preview.replaceChildren(canvas);
+        card.querySelector('.out-size').textContent = `${size.w} × ${size.h} px`;
+        const warn = card.querySelector('.out-warn');
+        warn.hidden = !size.upscale;
+        warn.textContent = size.upscale ? `Photo too small: upscaled ×${size.upscale.toFixed(2)}.` : '';
+        card.querySelector('.filename').textContent = fileName(g);
+        card.querySelectorAll('.actions button').forEach(b => b.disabled = false);
+    }
+}
+
+function fileName(gallery) {
+    return `${sanitizeName(els.name.value || els.name.placeholder)}-${gallery.id}.jpg`;
+}
+
+function setStatus(text) {
+    els.status.textContent = text;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Gallery cards
+
+function buildGalleryCards() {
+    for (const g of GALLERIES) {
+        const card = document.createElement('section');
+        card.className = 'group gallery';
+        card.dataset.gallery = g.id;
+        card.innerHTML = `
+            <div class="head"><h3></h3><a target="_blank" rel="noopener">Upload page ↗</a></div>
+            <dl class="info">
+                <dt>Minimum</dt><dd>${g.minShort} × ${g.minLong} px</dd>
+                <dt>Output</dt><dd class="out-size">–</dd>
+            </dl>
+            <p class="note warn out-warn" hidden></p>
+            <div class="preview"><span class="empty">No image</span></div>
+            <div class="actions">
+                <button type="button" class="primary" data-action="download" disabled>Download JPEG</button>
+                <button type="button" data-action="copy" disabled title="Copies as PNG (browsers only put PNG on the clipboard)">Copy</button>
+            </div>
+            <div class="filename note"></div>`;
+        card.querySelector('h3').textContent = g.name;
+        card.querySelector('a').href = g.uploadUrl;
+        card.querySelector('[data-action="download"]').addEventListener('click', () => download(g));
+        card.querySelector('[data-action="copy"]').addEventListener('click', e => copy(g, e.currentTarget));
+        els.galleryList.append(card);
+    }
+}
+
+async function download(gallery) {
+    const out = state.outputs.get(gallery.id);
+    if (!out) return;
+    const blob = await toJpeg(out.canvas, JPEG_QUALITY);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName(gallery);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus(`Saved ${a.download} (${out.canvas.width} × ${out.canvas.height} px, ${(blob.size / 1e6).toFixed(1)} MB)`);
+}
+
+async function copy(gallery, button) {
+    const out = state.outputs.get(gallery.id);
+    if (!out) return;
+    try {
+        const png = new Promise((resolve, reject) =>
+            out.canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG encoding failed')), 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        flash(button, 'Copied');
+        setStatus(`Copied ${gallery.name} image (${out.canvas.width} × ${out.canvas.height} px) to the clipboard`);
+    } catch (e) {
+        setStatus('Copy failed: ' + e.message);
+    }
+}
+
+function flash(button, text) {
+    const old = button.textContent;
+    button.textContent = text;
+    setTimeout(() => button.textContent = old, 1200);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Events
+
+/** When served over http(s): enable offline use and opening images with the installed app. */
+function setupInstalledApp() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker not registered', e));
+    }
+    // "Open with SteveShop" from Finder / Explorer, see file_handlers in manifest.webmanifest.
+    if ('launchQueue' in window) {
+        window.launchQueue.setConsumer(async params => {
+            if (params.files?.length) loadFile(await params.files[0].getFile());
+        });
+    }
+}
+
+function debounce(fn, ms) {
+    let t;
+    return () => { clearTimeout(t); t = setTimeout(fn, ms); };
+}
+
+function init() {
+    buildGalleryCards();
+
+    const openDialog = () => els.fileInput.click();
+    $('open-button').addEventListener('click', openDialog);
+    $('open-link').addEventListener('click', openDialog);
+    els.fileInput.addEventListener('change', () => {
+        loadFile(els.fileInput.files[0]);
+        els.fileInput.value = '';
+    });
+
+    let dragDepth = 0;
+    window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+    window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+        e.preventDefault();
+        dragDepth = 0;
+        document.body.classList.remove('dragging');
+        const file = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')) ?? e.dataTransfer.files[0];
+        if (file) loadFile(file);
+    });
+
+    window.addEventListener('paste', e => {
+        const item = [...e.clipboardData.items].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+        if (!item) return;
+        e.preventDefault();
+        const file = item.getAsFile();
+        loadFile(file.name && file.name !== 'image.png' ? file : new File([file], 'painting.png', { type: file.type }));
+    });
+
+    const debouncedUpdate = debounce(update, 250);
+    els.widthCm.addEventListener('input', debouncedUpdate);
+    els.heightCm.addEventListener('input', debouncedUpdate);
+    $('swap-dims').addEventListener('click', () => {
+        [els.widthCm.value, els.heightCm.value] = [els.heightCm.value, els.widthCm.value];
+        update();
+    });
+    els.name.addEventListener('input', () => {
+        for (const g of GALLERIES) {
+            els.galleryList.querySelector(`[data-gallery="${g.id}"] .filename`).textContent = fileName(g);
+        }
+    });
+
+    setupCropEditing();
+    setupInstalledApp();
+    new ResizeObserver(debounce(() => state.image && drawView(), 100)).observe(els.workspace);
+}
+
+init();
+})();
+  </script>
+</body>
+
+</html>
