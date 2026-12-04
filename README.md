@@ -1,0 +1,33 @@
+# SteveShop
+
+Prepare a photo of a painting for upload to online galleries. SteveShop crops the photo to the painting's
+physical aspect ratio and resizes it to meet each gallery's minimum size.
+
+**Use it:** https://ahalma.github.io/SteveShop/ (or open `index.html` directly from disk)
+
+## How it works
+
+1. Drop, paste (⌘V) or open a photo.
+2. Enter the painting's width and height in cm. The photo is cropped to that ratio, centered by default.
+   - Drag the crop to move it, drag a corner or scroll to resize it, double-click to reset.
+3. Per gallery, download the result as JPEG (`<name>-<gallery>.jpg`) or copy it to the clipboard.
+
+Output keeps the photo's resolution (long side capped at 4000 px). If the crop is below a gallery's minimum,
+it is upscaled and a warning is shown.
+
+| Gallery     | Minimum (short × long side) |
+|-------------|-----------------------------|
+| Saatchi Art | 1200 × 1500 px              |
+| Singulart   | 1500 × 1500 px              |
+
+Galleries, minimum sizes and upload links are defined in `GALLERIES` in `index.html`.
+
+## Install as an app
+
+Open the hosted page in Chrome or Edge and click the install icon in the address bar, or in Safari use
+**File → Add to Dock**. The installed app works offline and can open images via "Open with".
+
+## Files
+
+- `index.html`: the whole app (HTML, CSS, JS), no dependencies or build step
+- `manifest.webmanifest`, `sw.js`, `icons/`: only needed for installing as an app and offline use
