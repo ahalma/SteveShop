@@ -32,6 +32,7 @@ hue and chroma remain: useful for studying the colors of a painting apart from i
   lightness lose chroma, not lightness.
 - **Hue stretch** (0–100) is a decorrelation stretch of the OKLab a/b channels, like DStretch: the principal
   color axes are equalized and amplified around the mean color, which spreads subtle hue differences apart.
+- **Effect power** (0–100, default 100) mixes the original image (0) linearly with the result (100).
 - Hold the image to see the original. Download saves `<name>-devalued.jpg` (long side up to 4000 px).
 
 ## Install as an app

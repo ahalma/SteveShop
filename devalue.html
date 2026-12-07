@@ -397,6 +397,12 @@
       </section>
 
       <section class="group">
+        <h3><label for="power">Effect power</label><output id="power-out">100</output></h3>
+        <input type="range" id="power" min="0" max="100" step="1" value="100">
+        <p class="note">Mixes the original (0) with the result (100).</p>
+      </section>
+
+      <section class="group">
         <h3>Image</h3>
         <dl class="info">
           <dt>Size</dt><dd id="size">–</dd>
@@ -456,6 +462,8 @@ const els = {
     valueSwatch: $('value-swatch'),
     stretch: $('stretch'),
     stretchOut: $('stretch-out'),
+    power: $('power'),
+    powerOut: $('power-out'),
     size: $('size'),
     meanValue: $('mean-value'),
     name: $('name'),
@@ -570,9 +578,10 @@ function stretchMatrix(stats, t) {
 
 /**
  * Writes the devalued image into out (RGBA bytes): every pixel gets lightness L, (a, b) are stretched,
- * and colors outside sRGB lose chroma (not lightness) until they fit.
+ * and colors outside sRGB lose chroma (not lightness) until they fit. The result is then mixed linearly
+ * with the original pixel: power 0 gives the original, 1 the full effect.
  */
-function devalue(lab, src, out, L, stats, t) {
+function devalue(lab, src, out, L, stats, t, power) {
     const { m00, m01, m11 } = stretchMatrix(stats, t);
     const { ma, mb } = stats;
     const rgb = new Float32Array(3);
@@ -591,15 +600,15 @@ function devalue(lab, src, out, L, stats, t) {
             }
             oklabToLinear(L, a * lo, b * lo, rgb);
         }
-        out[i] = linearToByte(rgb[0]);
-        out[i + 1] = linearToByte(rgb[1]);
-        out[i + 2] = linearToByte(rgb[2]);
+        out[i] = src[i] + power * (linearToByte(rgb[0]) - src[i]);
+        out[i + 1] = src[i + 1] + power * (linearToByte(rgb[1]) - src[i + 1]);
+        out[i + 2] = src[i + 2] + power * (linearToByte(rgb[2]) - src[i + 2]);
         out[i + 3] = src[i + 3];
     }
 }
 
 function params() {
-    return { L: els.value.value / 100, t: els.stretch.value / 100 };
+    return { L: els.value.value / 100, t: els.stretch.value / 100, power: els.power.value / 100 };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -691,6 +700,7 @@ function updateLabels() {
     const { L } = params();
     els.valueOut.textContent = els.value.value;
     els.stretchOut.textContent = els.stretch.value;
+    els.powerOut.textContent = els.power.value;
     const rgb = new Float32Array(3);
     oklabToLinear(L, 0, 0, rgb);
     const v = linearToByte(rgb[0]);
@@ -717,20 +727,20 @@ function render() {
         setStatus('Original');
         return;
     }
-    const { L, t } = params();
+    const { L, t, power } = params();
     const start = performance.now();
-    devalue(p.lab, p.original.data, p.imageData.data, L, state.stats, t);
+    devalue(p.lab, p.original.data, p.imageData.data, L, state.stats, t, power);
     ctx.putImageData(p.imageData, 0, 0);
     const ms = Math.round(performance.now() - start);
-    setStatus(`Value ${els.value.value}, hue stretch ${els.stretch.value} · preview ${p.original.width} × ${p.original.height} px in ${ms} ms`);
+    setStatus(`Value ${els.value.value}, hue stretch ${els.stretch.value}, power ${els.power.value} · preview ${p.original.width} × ${p.original.height} px in ${ms} ms`);
 }
 
 /** The devalued image at output size, using the preview's color statistics so it matches the preview. */
 function renderOutput() {
     const original = rasterize(state.source, OUTPUT_MAX);
     const out = new ImageData(original.width, original.height);
-    const { L, t } = params();
-    devalue(toOklab(original.data), original.data, out.data, L, state.stats, t);
+    const { L, t, power } = params();
+    devalue(toOklab(original.data), original.data, out.data, L, state.stats, t, power);
     const canvas = document.createElement('canvas');
     canvas.width = out.width;
     canvas.height = out.height;
@@ -811,6 +821,7 @@ function init() {
 
     els.value.addEventListener('input', scheduleRender);
     els.stretch.addEventListener('input', scheduleRender);
+    els.power.addEventListener('input', scheduleRender);
     els.name.addEventListener('input', updateFileName);
     els.download.addEventListener('click', download);
     els.copy.addEventListener('click', copy);
