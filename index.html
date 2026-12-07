@@ -79,6 +79,16 @@
       color: var(--text-dim);
     }
 
+    .tool-link {
+      margin-left: auto;
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    .tool-link:hover {
+      text-decoration: underline;
+    }
+
     /* Buttons */
 
     button {
@@ -396,6 +406,10 @@
         margin-left: auto;
       }
 
+      .menubar .tool-link {
+        margin-left: 0;
+      }
+
       .hint,
       .statusbar {
         display: none;
@@ -433,6 +447,7 @@
     <span class="app-name">SteveShop</span>
     <button type="button" id="open-button">Open image…</button>
     <span class="hint">or drop / paste (⌘V) an image anywhere</span>
+    <a class="tool-link" href="devalue.html" title="Set every pixel to one value to study hue and chroma">Devalue</a>
     <input type="file" id="file-input" accept="image/*" hidden>
   </header>
 

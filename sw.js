@@ -1,9 +1,10 @@
 // Service worker: lets the installed app open offline. Network first, so a new version on the server is
 // picked up whenever there is a connection; the cache is the fallback.
-const CACHE = 'steveshop-v1';
+const CACHE = 'steveshop-v2';
 const FILES = [
     './',
     'index.html',
+    'devalue.html',
     'manifest.webmanifest',
     'icons/icon.svg',
     'icons/icon-192.png',

@@ -23,6 +23,17 @@ it is upscaled and a warning is shown.
 
 Galleries, minimum sizes and upload links are defined in `GALLERIES` in `index.html`.
 
+## Devalue
+
+`devalue.html` (the **Devalue** link in the menu bar) sets every pixel of an image to the same value, so only
+hue and chroma remain: useful for studying the colors of a painting apart from its values.
+
+- **Value** (0–100) is the OKLab lightness given to every pixel. Colors that do not fit in sRGB at that
+  lightness lose chroma, not lightness.
+- **Hue stretch** (0–100) is a decorrelation stretch of the OKLab a/b channels, like DStretch: the principal
+  color axes are equalized and amplified around the mean color, which spreads subtle hue differences apart.
+- Hold the image to see the original. Download saves `<name>-devalued.jpg` (long side up to 4000 px).
+
 ## Install as an app
 
 Open the hosted page in Chrome or Edge and click the install icon in the address bar, or in Safari use
@@ -31,4 +42,5 @@ Open the hosted page in Chrome or Edge and click the install icon in the address
 ## Files
 
 - `index.html`: the whole app (HTML, CSS, JS), no dependencies or build step
+- `devalue.html`: the Devalue tool, also self-contained
 - `manifest.webmanifest`, `sw.js`, `icons/`: only needed for installing as an app and offline use

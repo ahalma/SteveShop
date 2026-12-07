@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SteveShop · Devalue</title>
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#383838">
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+
+    :root {
+      --bg-app: #1e1e1e;
+      --bg-panel: #2b2b2b;
+      --bg-group: #323232;
+      --bg-input: #1f1f1f;
+      --bg-workspace: #262626;
+      --border: #3f3f3f;
+      --text: #dcdcdc;
+      --text-dim: #9a9a9a;
+      --accent: #2d8ceb;
+      --accent-hover: #4a9ff2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--bg-app);
+      color: var(--text);
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Menu bar */
+
+    .menubar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 10px;
+      background: #383838;
+      border-bottom: 1px solid #111;
+    }
+
+    .logo {
+      width: 22px;
+      height: 22px;
+    }
+
+    .app-name {
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .app-name a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-name a:hover {
+      text-decoration: underline;
+    }
+
+    .hint {
+      color: var(--text-dim);
+    }
+
+    /* Buttons */
+
+    button {
+      padding: 4px 10px;
+      background: #4a4a4a;
+      border: 1px solid #555;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #555;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .link {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Layout */
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border-right: 1px solid #111;
+      overflow-y: auto;
+      padding-bottom: 12px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 6px 10px;
+      background: #383838;
+      border-bottom: 1px solid #111;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .group {
+      margin: 8px;
+      padding: 8px 10px 10px;
+      background: var(--bg-group);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .group h3 {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .group h3 output {
+      font-weight: normal;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+    }
+
+    .note {
+      margin: 6px 0 0;
+      color: var(--text-dim);
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      margin: 0;
+    }
+
+    .info dt {
+      color: var(--text-dim);
+    }
+
+    .info dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 4px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .swatch {
+      height: 10px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .actions button {
+      flex: 1;
+    }
+
+    /* Workspace */
+
+    .workspace {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 24px;
+      background: var(--bg-workspace);
+      overflow: hidden;
+    }
+
+    #view {
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .dropzone {
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      width: min(480px, 100%);
+      aspect-ratio: 4 / 3;
+      border: 2px dashed #555;
+      border-radius: 8px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .dropzone-icon {
+      font-size: 40px;
+      opacity: 0.6;
+    }
+
+    .dropzone p {
+      margin: 4px 0;
+    }
+
+    body.dragging .workspace {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    body.dragging .dropzone {
+      border-color: var(--accent);
+    }
+
+    /* Status bar */
+
+    .statusbar {
+      height: 24px;
+      padding: 0 10px;
+      line-height: 24px;
+      background: #383838;
+      border-top: 1px solid #111;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Touch screens */
+
+    .pointer-coarse {
+      display: none;
+    }
+
+    @media (pointer: coarse) {
+      .pointer-fine {
+        display: none;
+      }
+
+      .pointer-coarse {
+        display: block;
+      }
+
+      button {
+        min-height: 36px;
+      }
+
+      input[type="text"] {
+        min-height: 36px;
+        font-size: 16px;
+      }
+    }
+
+    /* Narrow screens: one scrolling column, image first */
+
+    @media (max-width: 800px) {
+      html,
+      body {
+        height: auto;
+      }
+
+      body {
+        display: block;
+        overflow: auto;
+      }
+
+      .menubar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        height: auto;
+        min-height: 44px;
+        padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+      }
+
+      .menubar #open-button {
+        margin-left: auto;
+      }
+
+      .hint,
+      .statusbar {
+        display: none;
+      }
+
+      .layout {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      .workspace {
+        order: -1;
+        min-height: 200px;
+        padding: 12px;
+      }
+
+      .panel {
+        overflow: visible;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="menubar">
+    <img class="logo" alt="" src="icons/icon.svg">
+    <span class="app-name"><a href="index.html" title="Back to SteveShop">SteveShop</a> · Devalue</span>
+    <button type="button" id="open-button">Open image…</button>
+    <span class="hint">or drop / paste (⌘V) an image anywhere</span>
+    <input type="file" id="file-input" accept="image/*" hidden>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <h2>Properties</h2>
+
+      <section class="group">
+        <h3><label for="value">Value</label><output id="value-out">50</output></h3>
+        <input type="range" id="value" min="0" max="100" step="1" value="50">
+        <div class="swatch" id="value-swatch"></div>
+        <p class="note">Every pixel gets this lightness (OKLab L), so only hue and chroma remain.</p>
+      </section>
+
+      <section class="group">
+        <h3><label for="stretch">Hue stretch</label><output id="stretch-out">0</output></h3>
+        <input type="range" id="stretch" min="0" max="100" step="1" value="0">
+        <p class="note">Decorrelation stretch of the colors, like DStretch: spreads subtle hue differences apart.</p>
+      </section>
+
+      <section class="group">
+        <h3>Image</h3>
+        <dl class="info">
+          <dt>Size</dt><dd id="size">–</dd>
+          <dt>Mean value</dt><dd id="mean-value">–</dd>
+        </dl>
+        <p class="note pointer-fine">Hold the mouse on the image to see the original.</p>
+        <p class="note pointer-coarse">Touch and hold the image to see the original.</p>
+      </section>
+
+      <section class="group">
+        <h3>Save</h3>
+        <input type="text" id="name" placeholder="painting" spellcheck="false">
+        <p class="note">File name: <span id="file-name">painting-devalued.jpg</span></p>
+        <div class="actions" style="margin-top: 8px">
+          <button type="button" class="primary" id="download" disabled>Download</button>
+          <button type="button" id="copy" disabled>Copy</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="workspace" id="workspace">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-inner">
+          <div class="dropzone-icon">🖼</div>
+          <p class="pointer-fine"><strong>Drop an image here</strong></p>
+          <p class="pointer-fine">or paste it, or <span class="link">browse…</span></p>
+          <p class="pointer-coarse"><strong>Tap to choose an image</strong></p>
+        </div>
+      </div>
+      <canvas id="view" hidden></canvas>
+    </section>
+  </main>
+
+  <footer class="statusbar" id="status">No image</footer>
+
+  <script>
+(function () {
+'use strict';
+
+/** Long side of the on-screen preview; sliders recompute at this size. */
+const PREVIEW_MAX = 1400;
+/** Long side of the saved image. */
+const OUTPUT_MAX = 4000;
+const JPEG_QUALITY = 0.92;
+/** Largest stretch gain (at 100) on top of the decorrelation. */
+const MAX_GAIN = 6;
+/** Cap on how much the minor color axis may be amplified relative to the major one. */
+const MAX_AXIS_RATIO = 25;
+
+const $ = id => document.getElementById(id);
+const els = {
+    view: $('view'),
+    dropzone: $('dropzone'),
+    fileInput: $('file-input'),
+    value: $('value'),
+    valueOut: $('value-out'),
+    valueSwatch: $('value-swatch'),
+    stretch: $('stretch'),
+    stretchOut: $('stretch-out'),
+    size: $('size'),
+    meanValue: $('mean-value'),
+    name: $('name'),
+    fileName: $('file-name'),
+    download: $('download'),
+    copy: $('copy'),
+    status: $('status'),
+};
+
+const state = {
+    source: null,       // ImageBitmap or HTMLImageElement, full size
+    preview: null,      // { lab, imageData, original } at preview size
+    stats: null,        // mean and covariance of (a, b), from the preview
+    showOriginal: false,
+    pending: false,
+};
+
+// ---------------------------------------------------------------------------------------------
+// OKLab (Björn Ottosson), on linear sRGB
+
+const SRGB_TO_LINEAR = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+    const c = i / 255;
+    SRGB_TO_LINEAR[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+const LUT_SIZE = 4096;
+const LINEAR_TO_SRGB = new Uint8ClampedArray(LUT_SIZE + 1);
+for (let i = 0; i <= LUT_SIZE; i++) {
+    const c = i / LUT_SIZE;
+    LINEAR_TO_SRGB[i] = Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055));
+}
+
+function linearToByte(c) {
+    return LINEAR_TO_SRGB[c <= 0 ? 0 : c >= 1 ? LUT_SIZE : (c * LUT_SIZE + 0.5) | 0];
+}
+
+/** RGBA bytes to interleaved OKLab floats [L, a, b, L, a, b, ...]. */
+function toOklab(data) {
+    const n = data.length / 4;
+    const lab = new Float32Array(n * 3);
+    for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
+        const r = SRGB_TO_LINEAR[data[i]], g = SRGB_TO_LINEAR[data[i + 1]], b = SRGB_TO_LINEAR[data[i + 2]];
+        const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        lab[j] = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+        lab[j + 1] = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+        lab[j + 2] = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    }
+    return lab;
+}
+
+/** OKLab to linear sRGB, written into out[0..2]. */
+function oklabToLinear(L, a, b, out) {
+    const l = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l3 = l * l * l, m3 = m * m * m, s3 = s * s * s;
+    out[0] = 4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3;
+    out[1] = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3;
+    out[2] = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3;
+}
+
+const EPS = 1e-4;
+function inGamut(rgb) {
+    return rgb[0] >= -EPS && rgb[0] <= 1 + EPS && rgb[1] >= -EPS && rgb[1] <= 1 + EPS
+        && rgb[2] >= -EPS && rgb[2] <= 1 + EPS;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Statistics and the stretch transform
+
+/** Mean and covariance of the (a, b) channels, ignoring transparent pixels. */
+function abStats(lab, data) {
+    let n = 0, ma = 0, mb = 0, mL = 0;
+    for (let i = 0, j = 0; j < lab.length; i += 4, j += 3) {
+        if (data[i + 3] < 8) continue;
+        n++; mL += lab[j]; ma += lab[j + 1]; mb += lab[j + 2];
+    }
+    n = Math.max(n, 1);
+    ma /= n; mb /= n; mL /= n;
+    let saa = 0, sbb = 0, sab = 0;
+    for (let i = 0, j = 0; j < lab.length; i += 4, j += 3) {
+        if (data[i + 3] < 8) continue;
+        const da = lab[j + 1] - ma, db = lab[j + 2] - mb;
+        saa += da * da; sbb += db * db; sab += da * db;
+    }
+    return { ma, mb, mL, saa: saa / n, sbb: sbb / n, sab: sab / n };
+}
+
+/**
+ * The 2×2 matrix applied to (a, b) around their mean. At t = 0 it is the identity. Towards t = 1 the
+ * principal color axes are equalized (decorrelation, as in DStretch) and the whole is amplified.
+ */
+function stretchMatrix(stats, t) {
+    const { saa, sbb, sab } = stats;
+    const theta = 0.5 * Math.atan2(2 * sab, saa - sbb);
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const half = (saa + sbb) / 2, d = Math.hypot((saa - sbb) / 2, sab);
+    const sd1 = Math.sqrt(Math.max(half + d, 0)), sd2 = Math.sqrt(Math.max(half - d, 0));
+    const ratio = sd2 > 0 ? Math.min(sd1 / sd2, MAX_AXIS_RATIO) : MAX_AXIS_RATIO;
+    const gain = Math.pow(MAX_GAIN, t);
+    const f1 = gain, f2 = gain * Math.pow(ratio, t);
+    // R · diag(f1, f2) · Rᵀ with R = [[c, -s], [s, c]]
+    return {
+        m00: f1 * c * c + f2 * s * s,
+        m01: (f1 - f2) * c * s,
+        m11: f1 * s * s + f2 * c * c,
+    };
+}
+
+/**
+ * Writes the devalued image into out (RGBA bytes): every pixel gets lightness L, (a, b) are stretched,
+ * and colors outside sRGB lose chroma (not lightness) until they fit.
+ */
+function devalue(lab, src, out, L, stats, t) {
+    const { m00, m01, m11 } = stretchMatrix(stats, t);
+    const { ma, mb } = stats;
+    const rgb = new Float32Array(3);
+    for (let i = 0, j = 0; j < lab.length; i += 4, j += 3) {
+        const da = lab[j + 1] - ma, db = lab[j + 2] - mb;
+        const a = ma + m00 * da + m01 * db;
+        const b = mb + m01 * da + m11 * db;
+        oklabToLinear(L, a, b, rgb);
+        if (!inGamut(rgb)) {
+            // Largest k in [0, 1] with (L, k·a, k·b) inside the gamut; k = 0 (gray) always is.
+            let lo = 0, hi = 1;
+            for (let k = 0; k < 12; k++) {
+                const mid = (lo + hi) / 2;
+                oklabToLinear(L, a * mid, b * mid, rgb);
+                if (inGamut(rgb)) lo = mid; else hi = mid;
+            }
+            oklabToLinear(L, a * lo, b * lo, rgb);
+        }
+        out[i] = linearToByte(rgb[0]);
+        out[i + 1] = linearToByte(rgb[1]);
+        out[i + 2] = linearToByte(rgb[2]);
+        out[i + 3] = src[i + 3];
+    }
+}
+
+function params() {
+    return { L: els.value.value / 100, t: els.stretch.value / 100 };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Loading
+
+async function decode(file) {
+    if ('createImageBitmap' in window) {
+        try {
+            return await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch { /* fall back to <img>, e.g. for formats only Safari's <img> decodes */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        return img;
+    } catch {
+        throw new Error('Could not read that image.');
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+function sizeOf(source) {
+    return { w: source.naturalWidth ?? source.width, h: source.naturalHeight ?? source.height };
+}
+
+/** The source drawn on a canvas with its long side at most max px. */
+function rasterize(source, max) {
+    const { w, h } = sizeOf(source);
+    const scale = Math.min(1, max / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+async function loadFile(file) {
+    if (!file || (file.type && !file.type.startsWith('image/'))) {
+        setStatus('That is not an image.');
+        return;
+    }
+    setStatus('Loading…');
+    try {
+        state.source = await decode(file);
+    } catch (e) {
+        setStatus(e.message);
+        return;
+    }
+    const original = rasterize(state.source, PREVIEW_MAX);
+    const lab = toOklab(original.data);
+    state.preview = { original, lab, imageData: new ImageData(original.width, original.height) };
+    state.stats = abStats(lab, original.data);
+
+    const { w, h } = sizeOf(state.source);
+    els.size.textContent = `${w} × ${h} px`;
+    els.meanValue.textContent = Math.round(state.stats.mL * 100);
+    els.name.value = sanitizeName(file.name ? file.name.replace(/\.[^.]*$/, '') : 'painting');
+    updateFileName();
+
+    els.view.width = original.width;
+    els.view.height = original.height;
+    els.dropzone.hidden = true;
+    els.view.hidden = false;
+    els.download.disabled = els.copy.disabled = false;
+    render();
+}
+
+function sanitizeName(name) {
+    return name.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ') || 'painting';
+}
+
+function fileName() {
+    return `${sanitizeName(els.name.value)}-devalued.jpg`;
+}
+
+function updateFileName() {
+    els.fileName.textContent = fileName();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rendering
+
+function updateLabels() {
+    const { L } = params();
+    els.valueOut.textContent = els.value.value;
+    els.stretchOut.textContent = els.stretch.value;
+    const rgb = new Float32Array(3);
+    oklabToLinear(L, 0, 0, rgb);
+    const v = linearToByte(rgb[0]);
+    els.valueSwatch.style.background = `rgb(${v}, ${v}, ${v})`;
+}
+
+/** Re-renders on the next frame; slider events in between are folded into one render. */
+function scheduleRender() {
+    updateLabels();
+    if (state.pending || !state.preview) return;
+    state.pending = true;
+    requestAnimationFrame(() => {
+        state.pending = false;
+        render();
+    });
+}
+
+function render() {
+    const p = state.preview;
+    if (!p) return;
+    const ctx = els.view.getContext('2d');
+    if (state.showOriginal) {
+        ctx.putImageData(p.original, 0, 0);
+        setStatus('Original');
+        return;
+    }
+    const { L, t } = params();
+    const start = performance.now();
+    devalue(p.lab, p.original.data, p.imageData.data, L, state.stats, t);
+    ctx.putImageData(p.imageData, 0, 0);
+    const ms = Math.round(performance.now() - start);
+    setStatus(`Value ${els.value.value}, hue stretch ${els.stretch.value} · preview ${p.original.width} × ${p.original.height} px in ${ms} ms`);
+}
+
+/** The devalued image at output size, using the preview's color statistics so it matches the preview. */
+function renderOutput() {
+    const original = rasterize(state.source, OUTPUT_MAX);
+    const out = new ImageData(original.width, original.height);
+    const { L, t } = params();
+    devalue(toOklab(original.data), original.data, out.data, L, state.stats, t);
+    const canvas = document.createElement('canvas');
+    canvas.width = out.width;
+    canvas.height = out.height;
+    canvas.getContext('2d').putImageData(out, 0, 0);
+    return canvas;
+}
+
+function toBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) =>
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Encoding failed')), type, quality));
+}
+
+async function download() {
+    setStatus('Rendering…');
+    await new Promise(requestAnimationFrame);
+    const canvas = renderOutput();
+    const blob = await toBlob(canvas, 'image/jpeg', JPEG_QUALITY);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName();
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setStatus(`Saved ${a.download} (${canvas.width} × ${canvas.height} px, ${(blob.size / 1e6).toFixed(1)} MB)`);
+}
+
+async function copy() {
+    try {
+        setStatus('Rendering…');
+        const png = new Promise(requestAnimationFrame).then(() => toBlob(renderOutput(), 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        flash(els.copy, 'Copied');
+        setStatus('Copied the devalued image to the clipboard');
+    } catch (e) {
+        setStatus('Copy failed: ' + e.message);
+    }
+}
+
+function flash(button, text) {
+    const old = button.textContent;
+    button.textContent = text;
+    setTimeout(() => button.textContent = old, 1200);
+}
+
+function setStatus(text) {
+    els.status.textContent = text;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Events
+
+function init() {
+    const openDialog = () => els.fileInput.click();
+    $('open-button').addEventListener('click', openDialog);
+    els.dropzone.addEventListener('click', openDialog);
+    els.fileInput.addEventListener('change', () => {
+        loadFile(els.fileInput.files[0]);
+        els.fileInput.value = '';
+    });
+
+    let dragDepth = 0;
+    window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+    window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+        e.preventDefault();
+        dragDepth = 0;
+        document.body.classList.remove('dragging');
+        const file = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')) ?? e.dataTransfer.files[0];
+        if (file) loadFile(file);
+    });
+    window.addEventListener('paste', e => {
+        const item = [...e.clipboardData.items].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+        if (!item) return;
+        e.preventDefault();
+        const file = item.getAsFile();
+        loadFile(file.name && file.name !== 'image.png' ? file : new File([file], 'painting.png', { type: file.type }));
+    });
+
+    els.value.addEventListener('input', scheduleRender);
+    els.stretch.addEventListener('input', scheduleRender);
+    els.name.addEventListener('input', updateFileName);
+    els.download.addEventListener('click', download);
+    els.copy.addEventListener('click', copy);
+
+    // Hold on the image to compare with the original.
+    const hold = on => () => { state.showOriginal = on; render(); };
+    els.view.addEventListener('pointerdown', hold(true));
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) els.view.addEventListener(type, hold(false));
+    els.view.addEventListener('contextmenu', e => e.preventDefault());
+
+    updateLabels();
+}
+
+init();
+})();
+  </script>
+</body>
+
+</html>
